@@ -1,0 +1,613 @@
+# STATUSSAVE PHASE 1.0 MASTER BUILD SPECIFICATION
+
+## Project Name
+
+StatusSave
+
+## Tagline
+
+Turn Your WhatsApp Status Into A Permanent Online Store
+
+---
+
+# PROJECT OVERVIEW
+
+Build a complete production-ready SaaS web application called StatusSave.
+
+StatusSave allows WhatsApp and Instagram vendors to upload products, generate shareable product pages, share products to WhatsApp Status, and receive customer orders through WhatsApp.
+
+The application must be mobile-first and optimized primarily for Nigerian social-commerce vendors.
+
+This is not a prototype.
+
+Build a deployable SaaS foundation using modern architecture, authentication, security, responsive design, analytics tracking, and production-ready code.
+
+---
+
+# CORE BUSINESS PROBLEM
+
+Today vendors post products on WhatsApp Status.
+
+After 24 hours:
+
+* Products disappear
+* Customers cannot find them again
+* Vendors must repost repeatedly
+* Sales opportunities are lost
+
+StatusSave solves this problem by creating permanent product pages and online storefronts.
+
+---
+
+# REQUIRED TECHNOLOGY STACK
+
+Frontend:
+
+* React
+* TypeScript
+* Vite
+* TailwindCSS
+* Shadcn UI
+
+Backend:
+
+* Supabase
+
+Authentication:
+
+* Supabase Auth
+
+Database:
+
+* PostgreSQL via Supabase
+
+Storage:
+
+* Supabase Storage
+
+Deployment:
+
+* Vercel compatible
+
+AI:
+
+* OpenAI API integration
+
+PWA:
+
+* Required
+
+Mobile responsive:
+
+* Required
+
+Dark Mode:
+
+* Required
+
+Light Mode:
+
+* Required
+
+---
+
+# DESIGN REQUIREMENTS
+
+Design style:
+
+* Clean
+* Modern SaaS
+* Mobile-first
+* Fast loading
+* Minimal bandwidth usage
+
+Primary color:
+
+* WhatsApp Green
+
+Secondary colors:
+
+* White
+* Dark Gray
+
+Do not use heavy animations.
+
+Optimize for mobile devices first.
+
+---
+
+# AUTHENTICATION MODULE
+
+Build complete authentication system.
+
+Features:
+
+* Register
+* Login
+* Logout
+* Forgot Password
+* Reset Password
+* Email Verification
+* Protected Routes
+
+Do not allow access to dashboard unless authenticated.
+
+---
+
+# DATABASE SCHEMA
+
+Create all SQL migrations.
+
+Table: profiles
+
+Fields:
+
+* id UUID PK
+* email TEXT UNIQUE
+* full_name TEXT
+* phone TEXT
+* store_name TEXT
+* store_slug TEXT UNIQUE
+* whatsapp_number TEXT
+* avatar_url TEXT
+* created_at TIMESTAMP
+
+---
+
+Table: products
+
+Fields:
+
+* id UUID PK
+* vendor_id UUID FK
+* title TEXT
+* description TEXT
+* price NUMERIC
+* currency TEXT DEFAULT NGN
+* image_url TEXT
+* slug TEXT UNIQUE
+* is_active BOOLEAN
+* created_at TIMESTAMP
+
+---
+
+Table: product_views
+
+Fields:
+
+* id UUID PK
+* product_id UUID FK
+* viewed_at TIMESTAMP
+* visitor_ip TEXT NULL
+
+---
+
+Table: whatsapp_clicks
+
+Fields:
+
+* id UUID PK
+* product_id UUID FK
+* clicked_at TIMESTAMP
+
+---
+
+# STORAGE
+
+Create storage bucket:
+
+product-images
+
+Public read access.
+
+Authenticated upload access only.
+
+---
+
+# DASHBOARD STRUCTURE
+
+Sidebar:
+
+* Dashboard
+* Products
+* Analytics
+* Settings
+
+---
+
+# DASHBOARD HOME
+
+Display:
+
+Total Products
+
+Total Views
+
+WhatsApp Clicks
+
+Recent Products
+
+Recent Activity
+
+---
+
+# PRODUCT MANAGEMENT
+
+Create Product
+
+Edit Product
+
+Delete Product
+
+Archive Product
+
+Restore Product
+
+Duplicate Product
+
+---
+
+# CREATE PRODUCT PAGE
+
+Fields:
+
+Product Image
+
+Product Name
+
+Price
+
+Description
+
+Category
+
+Active Toggle
+
+Buttons:
+
+Generate AI Caption
+
+Save Product
+
+Preview Product
+
+Share Product
+
+---
+
+# IMAGE HANDLING
+
+Allow:
+
+JPEG
+
+PNG
+
+WEBP
+
+Automatically:
+
+Compress images
+
+Generate thumbnails
+
+Optimize file size
+
+Maximum upload:
+
+5MB
+
+---
+
+# AI CAPTION GENERATOR
+
+Create OpenAI integration.
+
+Input:
+
+Product Name
+
+Price
+
+Description
+
+Output:
+
+Short Nigerian-style sales copy.
+
+Examples:
+
+"🔥 Available As Viewed
+
+Luxury Handbag
+
+₦18,000
+
+Fastest fingers first 🚀
+
+Nationwide delivery 📦
+
+DM to order."
+
+Store generated caption.
+
+Allow regeneration.
+
+---
+
+# PUBLIC STOREFRONT
+
+Each vendor receives:
+
+/store/{store_slug}
+
+Example:
+
+/store/fashionbychioma
+
+Storefront displays:
+
+Store Name
+
+Store Logo
+
+WhatsApp Contact Button
+
+Product Grid
+
+Search Products
+
+Responsive Layout
+
+---
+
+# PRODUCT PAGE
+
+Route:
+
+/product/{slug}
+
+Display:
+
+Image
+
+Title
+
+Price
+
+Description
+
+Vendor Name
+
+WhatsApp Order Button
+
+Share Button
+
+Related Products
+
+---
+
+# WHATSAPP ORDER SYSTEM
+
+Order button must generate:
+
+Hello,
+
+I want to order:
+
+[PRODUCT NAME]
+
+Price:
+
+[PRICE]
+
+and open WhatsApp.
+
+Track click event before redirect.
+
+---
+
+# SHARE PRODUCT FEATURE
+
+Generate share-ready text.
+
+Example:
+
+🔥 Women's Handbag
+
+₦18,000
+
+Available As Viewed
+
+Order Here:
+
+https://statussave.app/product/womens-handbag
+
+Allow:
+
+Copy Text
+
+Copy Link
+
+Native Share API
+
+---
+
+# ANALYTICS
+
+Dashboard analytics:
+
+Product Views
+
+WhatsApp Clicks
+
+Top Products
+
+Most Viewed Products
+
+Conversion Percentage
+
+Last 7 Days
+
+Last 30 Days
+
+All Time
+
+---
+
+# SETTINGS PAGE
+
+Vendor can update:
+
+Store Name
+
+Store Slug
+
+WhatsApp Number
+
+Phone Number
+
+Avatar
+
+Password
+
+Email
+
+---
+
+# SEO
+
+Generate:
+
+Meta Titles
+
+Meta Descriptions
+
+Open Graph Tags
+
+Twitter Cards
+
+Structured Data
+
+Sitemap
+
+robots.txt
+
+---
+
+# PWA REQUIREMENTS
+
+Installable app
+
+Offline fallback page
+
+Manifest
+
+Service worker
+
+Mobile home screen installation
+
+---
+
+# SECURITY
+
+Enable:
+
+RLS Policies
+
+Input Validation
+
+XSS Protection
+
+CSRF Protection
+
+File Upload Validation
+
+Rate Limiting
+
+Secure Environment Variables
+
+---
+
+# ERROR HANDLING
+
+Create:
+
+404 Page
+
+500 Page
+
+Empty States
+
+Loading States
+
+Success States
+
+Toast Notifications
+
+---
+
+# TESTING
+
+Create:
+
+Unit Tests
+
+Integration Tests
+
+Authentication Tests
+
+Product CRUD Tests
+
+Analytics Tests
+
+---
+
+# SEED DATA
+
+Create sample vendor.
+
+Create sample products.
+
+Create analytics data.
+
+Allow immediate testing after deployment.
+
+---
+
+# ACCEPTANCE CRITERIA
+
+A user must be able to:
+
+1. Register account
+2. Verify email
+3. Login
+4. Create store
+5. Upload product
+6. Generate AI caption
+7. Publish product
+8. Share product
+9. Receive WhatsApp orders
+10. View analytics
+11. Edit profile
+12. Install as PWA
+
+All functionality must work before completion.
+
+No placeholders.
+
+No TODO comments.
+
+No mock data in production code.
+
+No unfinished screens.
+
+Provide complete deployment instructions.
+
+Provide complete Supabase setup instructions.
+
+Provide complete environment variable list.
+
+Provide complete project documentation.
+
+Only mark task complete when all acceptance criteria pass.

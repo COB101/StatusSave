@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "StatusSave"
+version = "1.0.0"
+id = "artifacts/statussave"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 25153
+
+[services.development]
+run = "pnpm --filter @workspace/statussave run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/statussave", "run", "build" ]
+publicDir = "artifacts/statussave/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "25153"
+BASE_PATH = "/"
