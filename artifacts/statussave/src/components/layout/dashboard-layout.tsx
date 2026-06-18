@@ -1,9 +1,10 @@
 import { Link, useLocation } from "wouter";
-import { UserButton, useUser } from "@clerk/react";
-import { LayoutDashboard, Package, BarChart3, Settings, Menu, X, ExternalLink } from "lucide-react";
+import { LayoutDashboard, Package, BarChart3, Settings, Menu, X, ExternalLink, LogOut } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useGetMyProfile } from "@workspace/api-client-react";
+import { useAuth } from "@/lib/auth-context";
 
 const navItems = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -16,9 +17,16 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const { data: profile } = useGetMyProfile();
+  const { user, signOut } = useAuth();
 
   const toggleMenu = () => setIsMobileMenuOpen(!isMobileMenuOpen);
   const closeMenu = () => setIsMobileMenuOpen(false);
+
+  const avatarSrc = profile?.avatarUrl
+    ? `/api/storage/objects/${profile.avatarUrl.replace(/^\/objects\//, "")}`
+    : undefined;
+  const displayName = profile?.fullName || user?.email?.split("@")[0] || "Vendor";
+  const initials = displayName[0]?.toUpperCase() ?? "V";
 
   return (
     <div className="flex min-h-[100dvh] bg-muted/30">
@@ -51,18 +59,31 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
           })}
         </nav>
 
-        <div className="p-4 border-t">
+        <div className="p-4 border-t space-y-3">
           {profile?.storeSlug && (
             <Link href={`/store/${profile.storeSlug}`}>
-              <Button variant="outline" className="w-full justify-start mb-4">
+              <Button variant="outline" className="w-full justify-start">
                 <ExternalLink className="mr-2 h-4 w-4" />
                 View Store
               </Button>
             </Link>
           )}
-          <div className="flex items-center gap-3 px-2">
-            <UserButton afterSignOutUrl="/" />
-            <div className="text-sm font-medium">My Account</div>
+          <div className="flex items-center gap-3 px-1">
+            <Avatar className="w-8 h-8">
+              <AvatarImage src={avatarSrc} alt={displayName} />
+              <AvatarFallback className="bg-primary/10 text-primary text-sm font-bold">{initials}</AvatarFallback>
+            </Avatar>
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-medium truncate">{displayName}</p>
+              <p className="text-xs text-muted-foreground truncate">{user?.email}</p>
+            </div>
+            <button
+              onClick={() => signOut()}
+              className="text-muted-foreground hover:text-foreground transition-colors"
+              title="Sign out"
+            >
+              <LogOut className="h-4 w-4" />
+            </button>
           </div>
         </div>
       </aside>
@@ -76,8 +97,11 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
             </div>
             <span className="font-bold text-xl tracking-tight">StatusSave</span>
           </div>
-          <div className="flex items-center gap-4">
-            <UserButton afterSignOutUrl="/" />
+          <div className="flex items-center gap-3">
+            <Avatar className="w-8 h-8">
+              <AvatarImage src={avatarSrc} alt={displayName} />
+              <AvatarFallback className="bg-primary/10 text-primary text-sm font-bold">{initials}</AvatarFallback>
+            </Avatar>
             <button onClick={toggleMenu} className="p-2 -mr-2">
               {isMobileMenuOpen ? <X /> : <Menu />}
             </button>
@@ -116,6 +140,17 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
                   </Link>
                 </div>
               )}
+              <div className="pt-4 mt-4 border-t">
+                <Button
+                  variant="ghost"
+                  className="w-full justify-start text-muted-foreground"
+                  size="lg"
+                  onClick={() => { signOut(); closeMenu(); }}
+                >
+                  <LogOut className="mr-2 h-5 w-5" />
+                  Sign Out
+                </Button>
+              </div>
             </nav>
           </div>
         )}

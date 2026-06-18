@@ -1,5 +1,5 @@
 import { Router, type IRouter, type Request, type Response } from "express";
-import { requireAuth, getAuth } from "@clerk/express";
+import { requireAuth, getAuth } from "../middlewares/supabaseAuth";
 import { db, productsTable } from "@workspace/db";
 import { eq, and, sql } from "drizzle-orm";
 import { GetAnalyticsSummaryQueryParams, GetTopProductsQueryParams } from "@workspace/api-zod";

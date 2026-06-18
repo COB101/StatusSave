@@ -17,7 +17,7 @@ A mobile-first SaaS for Nigerian WhatsApp/Instagram vendors to upload products, 
 - Frontend: React + Vite (`artifacts/statussave`, previewPath `/`)
 - API: Express 5 (`artifacts/api-server`, previewPath `/api`)
 - DB: PostgreSQL + Drizzle ORM
-- Auth: Clerk (`@clerk/express` server-side, `@clerk/react` client-side)
+- Auth: Supabase Auth (`@supabase/supabase-js` both client and server)
 - Storage: Replit Object Storage (`@google-cloud/storage`)
 - Validation: Zod (`zod/v4`), `drizzle-zod`
 - API codegen: Orval (from OpenAPI spec)
@@ -38,7 +38,7 @@ A mobile-first SaaS for Nigerian WhatsApp/Instagram vendors to upload products, 
 ## Architecture decisions
 
 - **Contract-first API**: OpenAPI spec → Zod schemas + React Query hooks via Orval codegen. Run codegen after any spec change.
-- **Clerk auth**: Cookie-based on web (no token headers needed). Server uses `requireAuth()` + `getAuth(req)` to get `userId`. Frontend uses `Show when="signed-in/out"` guards.
+- **Supabase auth**: Bearer token on API calls. Frontend calls `supabase.auth.getSession()` and `setAuthTokenGetter` wires the token into every API request. Server middleware verifies the Bearer token via `supabase.auth.getUser(token)` and attaches `req.userId`.
 - **Caption generator**: Template-based (no OpenAI) — generates Nigerian sales copy. AI integration can be added later via `OPENAI_API_KEY`.
 - **Product slugs**: Auto-generated from title, de-duplicated with a numeric suffix. Slugs are permanent product page identifiers.
 - **Express 5 params**: `req.params.id` types as `string | string[]` — always use `String(req.params.id)` before passing to Drizzle `eq()`.
@@ -58,7 +58,7 @@ _Populate as you build — explicit user instructions worth remembering across s
 
 - After changing `lib/api-spec/openapi.yaml`, run `pnpm --filter @workspace/api-spec run codegen`
 - After changing `lib/db/src/schema/`, run `pnpm run typecheck:libs` then `pnpm --filter @workspace/db run push`
-- Clerk proxy middleware must be mounted BEFORE `express.json()` in `app.ts`
+- Supabase env vars needed: `VITE_SUPABASE_URL` + `VITE_SUPABASE_ANON_KEY` (frontend), `SUPABASE_URL` + `SUPABASE_ANON_KEY` (backend)
 - `RequestUploadUrlBody` has `{ fileName, contentType }` (no `size` field)
 - Object storage images are served at `/api/storage/objects/<objectPath>` — strip any leading `/objects/` from the stored path before constructing the URL
 

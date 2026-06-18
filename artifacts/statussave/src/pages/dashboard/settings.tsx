@@ -1,5 +1,5 @@
 import { useState, useRef } from "react";
-import { useUser } from "@clerk/react";
+import { useAuth } from "@/lib/auth-context";
 import {
   useGetMyProfile,
   useUpdateMyProfile,
@@ -17,7 +17,7 @@ import { Camera, Save, Copy, ExternalLink } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 export default function SettingsPage() {
-  const { user } = useUser();
+  const { user } = useAuth();
   const { data: profile, isLoading } = useGetMyProfile({ query: { queryKey: getGetMyProfileQueryKey() } });
   const update = useUpdateMyProfile();
   const requestUpload = useRequestUploadUrl();
@@ -73,6 +73,8 @@ export default function SettingsPage() {
   };
 
   const storeUrl = form.storeSlug ? `${window.location.origin}/store/${form.storeSlug}` : null;
+  const displayName = form.fullName || user?.email?.split("@")[0] || "Vendor";
+  const initials = displayName[0]?.toUpperCase() ?? "V";
 
   if (isLoading) {
     return (
@@ -98,10 +100,10 @@ export default function SettingsPage() {
               <Avatar className="w-16 h-16">
                 <AvatarImage
                   src={form.avatarUrl ? `/api/storage/objects/${form.avatarUrl.replace(/^\/objects\//, "")}` : undefined}
-                  alt={form.fullName || "Avatar"}
+                  alt={displayName}
                 />
                 <AvatarFallback className="text-xl font-bold bg-primary/10 text-primary">
-                  {(form.fullName || user?.firstName || "V")[0]?.toUpperCase()}
+                  {initials}
                 </AvatarFallback>
               </Avatar>
               <button
@@ -119,8 +121,8 @@ export default function SettingsPage() {
               />
             </div>
             <div>
-              <p className="font-semibold">{user?.fullName || "Your Name"}</p>
-              <p className="text-sm text-muted-foreground">{user?.primaryEmailAddress?.emailAddress}</p>
+              <p className="font-semibold">{displayName}</p>
+              <p className="text-sm text-muted-foreground">{user?.email}</p>
             </div>
           </div>
 

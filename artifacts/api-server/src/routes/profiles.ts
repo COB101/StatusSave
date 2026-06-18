@@ -1,5 +1,5 @@
 import { Router, type IRouter, type Request, type Response } from "express";
-import { requireAuth, getAuth } from "@clerk/express";
+import { requireAuth, getAuth } from "../middlewares/supabaseAuth";
 import { db, profilesTable } from "@workspace/db";
 import { eq } from "drizzle-orm";
 import { UpdateMyProfileBody } from "@workspace/api-zod";
@@ -31,7 +31,7 @@ router.get("/profiles/me", requireAuth(), async (req: Request, res: Response) =>
 });
 
 router.patch("/profiles/me", requireAuth(), async (req: Request, res: Response) => {
-  const { userId } = getAuth(req);
+  const { userId, userEmail } = getAuth(req);
   if (!userId) { res.status(401).json({ error: "Unauthorized" }); return; }
 
   const parsed = UpdateMyProfileBody.safeParse(req.body);
@@ -42,7 +42,6 @@ router.patch("/profiles/me", requireAuth(), async (req: Request, res: Response) 
   let [profile] = await db.select().from(profilesTable).where(eq(profilesTable.userId, userId));
 
   if (!profile) {
-    const userEmail = (req as any).auth?.sessionClaims?.email as string ?? "";
     const [created] = await db.insert(profilesTable).values({
       userId,
       email: userEmail,
