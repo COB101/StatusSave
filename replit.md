@@ -1,10 +1,10 @@
-# [Project name]
+# StatusSave
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+A mobile-first SaaS for Nigerian WhatsApp/Instagram vendors to upload products, get permanent product pages, share to WhatsApp Status, and receive orders via WhatsApp.
 
 ## Run & Operate
 
-- `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
+- `pnpm --filter @workspace/api-server run dev` — run the API server (port 8080, served at `/api`)
 - `pnpm run typecheck` — full typecheck across all packages
 - `pnpm run build` — typecheck + build all packages
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
@@ -14,23 +14,41 @@ _Replace the heading above with the project's name, and this line with one sente
 ## Stack
 
 - pnpm workspaces, Node.js 24, TypeScript 5.9
-- API: Express 5
+- Frontend: React + Vite (`artifacts/statussave`, previewPath `/`)
+- API: Express 5 (`artifacts/api-server`, previewPath `/api`)
 - DB: PostgreSQL + Drizzle ORM
+- Auth: Clerk (`@clerk/express` server-side, `@clerk/react` client-side)
+- Storage: Replit Object Storage (`@google-cloud/storage`)
 - Validation: Zod (`zod/v4`), `drizzle-zod`
 - API codegen: Orval (from OpenAPI spec)
 - Build: esbuild (CJS bundle)
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- `lib/api-spec/openapi.yaml` — source of truth for all API routes
+- `lib/api-zod/src/generated/` — generated Zod schemas
+- `lib/api-client-react/src/generated/` — generated React Query hooks
+- `lib/db/src/schema/` — Drizzle ORM table definitions
+- `artifacts/api-server/src/routes/` — Express route handlers
+- `artifacts/statussave/src/pages/` — React page components
+- `artifacts/statussave/src/pages/dashboard/` — authenticated vendor pages
+- `artifacts/statussave/src/pages/store.tsx` — public storefront
+- `artifacts/statussave/src/pages/product.tsx` — public product page
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- **Contract-first API**: OpenAPI spec → Zod schemas + React Query hooks via Orval codegen. Run codegen after any spec change.
+- **Clerk auth**: Cookie-based on web (no token headers needed). Server uses `requireAuth()` + `getAuth(req)` to get `userId`. Frontend uses `Show when="signed-in/out"` guards.
+- **Caption generator**: Template-based (no OpenAI) — generates Nigerian sales copy. AI integration can be added later via `OPENAI_API_KEY`.
+- **Product slugs**: Auto-generated from title, de-duplicated with a numeric suffix. Slugs are permanent product page identifiers.
+- **Express 5 params**: `req.params.id` types as `string | string[]` — always use `String(req.params.id)` before passing to Drizzle `eq()`.
 
 ## Product
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+- **Vendor dashboard**: Upload products, manage inventory, view analytics (views, WhatsApp clicks, conversion rate), generate sales captions
+- **Public store**: `/store/:storeSlug` — shareable storefront for each vendor
+- **Public product**: `/product/:slug` — permanent product page with WhatsApp order button, share feature, view tracking
+- **Analytics**: Track product views and WhatsApp order taps; conversion rate = clicks / views
 
 ## User preferences
 
@@ -38,7 +56,11 @@ _Populate as you build — explicit user instructions worth remembering across s
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
+- After changing `lib/api-spec/openapi.yaml`, run `pnpm --filter @workspace/api-spec run codegen`
+- After changing `lib/db/src/schema/`, run `pnpm run typecheck:libs` then `pnpm --filter @workspace/db run push`
+- Clerk proxy middleware must be mounted BEFORE `express.json()` in `app.ts`
+- `RequestUploadUrlBody` has `{ fileName, contentType }` (no `size` field)
+- Object storage images are served at `/api/storage/objects/<objectPath>` — strip any leading `/objects/` from the stored path before constructing the URL
 
 ## Pointers
 

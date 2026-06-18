@@ -1,22 +1,31 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: StatusSave API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: profiles
+    description: Vendor profile operations
+  - name: products
+    description: Product management
+  - name: public
+    description: Public storefront and product pages
+  - name: analytics
+    description: Dashboard analytics
+  - name: storage
+    description: File storage operations
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,13 +33,625 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /profiles/me:
+    get:
+      operationId: getMyProfile
+      tags: [profiles]
+      summary: Get current user profile
+      responses:
+        "200":
+          description: Profile found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Profile"
+        "404":
+          description: Profile not found
+    patch:
+      operationId: updateMyProfile
+      tags: [profiles]
+      summary: Update current user profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProfileUpdate"
+      responses:
+        "200":
+          description: Profile updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Profile"
+
+  /products:
+    get:
+      operationId: listProducts
+      tags: [products]
+      summary: List current vendor's products
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [active, archived, all]
+        - name: search
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Products list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Product"
+    post:
+      operationId: createProduct
+      tags: [products]
+      summary: Create a new product
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductInput"
+      responses:
+        "201":
+          description: Product created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+
+  /products/{id}:
+    get:
+      operationId: getProduct
+      tags: [products]
+      summary: Get a product by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Product found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateProduct
+      tags: [products]
+      summary: Update a product
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductUpdate"
+      responses:
+        "200":
+          description: Product updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+    delete:
+      operationId: deleteProduct
+      tags: [products]
+      summary: Delete a product
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeleteResult"
+
+  /products/{id}/duplicate:
+    post:
+      operationId: duplicateProduct
+      tags: [products]
+      summary: Duplicate a product
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "201":
+          description: Duplicated product
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+
+  /products/{id}/archive:
+    post:
+      operationId: archiveProduct
+      tags: [products]
+      summary: Archive a product
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Archived
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+
+  /products/{id}/restore:
+    post:
+      operationId: restoreProduct
+      tags: [products]
+      summary: Restore an archived product
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Restored
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+
+  /products/{id}/generate-caption:
+    post:
+      operationId: generateCaption
+      tags: [products]
+      summary: Generate AI caption for a product
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Caption generated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CaptionResult"
+
+  /public/store/{storeSlug}:
+    get:
+      operationId: getPublicStore
+      tags: [public]
+      summary: Get public storefront info
+      parameters:
+        - name: storeSlug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Store found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PublicStore"
+        "404":
+          description: Store not found
+
+  /public/store/{storeSlug}/products:
+    get:
+      operationId: getPublicStoreProducts
+      tags: [public]
+      summary: List products in a public store
+      parameters:
+        - name: storeSlug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Products list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PublicProduct"
+
+  /public/product/{slug}:
+    get:
+      operationId: getPublicProduct
+      tags: [public]
+      summary: Get a public product page
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Product found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PublicProduct"
+        "404":
+          description: Not found
+
+  /public/product/{slug}/track-view:
+    post:
+      operationId: trackProductView
+      tags: [public]
+      summary: Track a product page view
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Tracked
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TrackResult"
+
+  /public/product/{slug}/track-whatsapp:
+    post:
+      operationId: trackWhatsappClick
+      tags: [public]
+      summary: Track a WhatsApp order button click
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Tracked
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TrackResult"
+
+  /analytics/summary:
+    get:
+      operationId: getAnalyticsSummary
+      tags: [analytics]
+      summary: Get dashboard analytics summary
+      parameters:
+        - name: period
+          in: query
+          schema:
+            type: string
+            enum: [7d, 30d, all]
+      responses:
+        "200":
+          description: Analytics summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalyticsSummary"
+
+  /analytics/top-products:
+    get:
+      operationId: getTopProducts
+      tags: [analytics]
+      summary: Get top products by views
+      parameters:
+        - name: period
+          in: query
+          schema:
+            type: string
+            enum: [7d, 30d, all]
+        - name: limit
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Top products
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ProductStats"
+
+  /storage/uploads/request-url:
+    post:
+      operationId: requestUploadUrl
+      tags: [storage]
+      summary: Request a presigned upload URL
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UploadUrlRequest"
+      responses:
+        "200":
+          description: Presigned URL returned
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UploadUrlResponse"
+
 components:
   schemas:
     HealthStatus:
       type: object
+      required: [status]
       properties:
         status:
           type: string
-      required:
-        - status
 
+    Profile:
+      type: object
+      required: [id, userId, email, createdAt]
+      properties:
+        id:
+          type: string
+        userId:
+          type: string
+        email:
+          type: string
+        fullName:
+          type: ["string", "null"]
+        phone:
+          type: ["string", "null"]
+        storeName:
+          type: ["string", "null"]
+        storeSlug:
+          type: ["string", "null"]
+        whatsappNumber:
+          type: ["string", "null"]
+        avatarUrl:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    ProfileUpdate:
+      type: object
+      properties:
+        fullName:
+          type: string
+        phone:
+          type: string
+        storeName:
+          type: string
+        storeSlug:
+          type: string
+        whatsappNumber:
+          type: string
+        avatarUrl:
+          type: string
+
+    Product:
+      type: object
+      required: [id, vendorId, title, price, currency, isActive, isArchived, slug, createdAt]
+      properties:
+        id:
+          type: string
+        vendorId:
+          type: string
+        title:
+          type: string
+        description:
+          type: ["string", "null"]
+        price:
+          type: number
+        currency:
+          type: string
+        imageUrl:
+          type: ["string", "null"]
+        slug:
+          type: string
+        category:
+          type: ["string", "null"]
+        isActive:
+          type: boolean
+        isArchived:
+          type: boolean
+        aiCaption:
+          type: ["string", "null"]
+        viewCount:
+          type: integer
+        whatsappClickCount:
+          type: integer
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+
+    ProductInput:
+      type: object
+      required: [title, price]
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        price:
+          type: number
+        currency:
+          type: string
+        imageUrl:
+          type: string
+        category:
+          type: string
+        isActive:
+          type: boolean
+
+    ProductUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        price:
+          type: number
+        currency:
+          type: string
+        imageUrl:
+          type: string
+        category:
+          type: string
+        isActive:
+          type: boolean
+        aiCaption:
+          type: string
+
+    PublicStore:
+      type: object
+      required: [storeName, storeSlug]
+      properties:
+        storeName:
+          type: string
+        storeSlug:
+          type: string
+        whatsappNumber:
+          type: ["string", "null"]
+        avatarUrl:
+          type: ["string", "null"]
+        productCount:
+          type: integer
+
+    PublicProduct:
+      type: object
+      required: [id, title, price, currency, slug]
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        description:
+          type: ["string", "null"]
+        price:
+          type: number
+        currency:
+          type: string
+        imageUrl:
+          type: ["string", "null"]
+        slug:
+          type: string
+        category:
+          type: ["string", "null"]
+        aiCaption:
+          type: ["string", "null"]
+        vendorName:
+          type: ["string", "null"]
+        vendorWhatsapp:
+          type: ["string", "null"]
+        storeSlug:
+          type: ["string", "null"]
+        viewCount:
+          type: integer
+        whatsappClickCount:
+          type: integer
+
+    CaptionResult:
+      type: object
+      required: [caption]
+      properties:
+        caption:
+          type: string
+
+    TrackResult:
+      type: object
+      required: [success]
+      properties:
+        success:
+          type: boolean
+
+    DeleteResult:
+      type: object
+      required: [success]
+      properties:
+        success:
+          type: boolean
+
+    AnalyticsSummary:
+      type: object
+      required: [totalProducts, totalViews, totalWhatsappClicks, conversionRate, activeProducts]
+      properties:
+        totalProducts:
+          type: integer
+        activeProducts:
+          type: integer
+        totalViews:
+          type: integer
+        totalWhatsappClicks:
+          type: integer
+        conversionRate:
+          type: number
+
+    ProductStats:
+      type: object
+      required: [id, title, slug, viewCount, whatsappClickCount]
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        slug:
+          type: string
+        imageUrl:
+          type: ["string", "null"]
+        viewCount:
+          type: integer
+        whatsappClickCount:
+          type: integer
+        conversionRate:
+          type: number
+
+    UploadUrlRequest:
+      type: object
+      required: [fileName, contentType]
+      properties:
+        fileName:
+          type: string
+        contentType:
+          type: string
+
+    UploadUrlResponse:
+      type: object
+      required: [uploadUrl, objectPath]
+      properties:
+        uploadUrl:
+          type: string
+        objectPath:
+          type: string

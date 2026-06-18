@@ -1,0 +1,3 @@
+- [Express 5 params typing](express5-params.md) — req.params values type as `string | string[]`; always wrap with String() before Drizzle eq()
+- [StatusSave storage URL pattern](statussave-storage.md) — image objectPath stored in DB; strip `/objects/` prefix when building display URL
+- [StatusSave caption generation](statussave-captions.md) — template-based, no OpenAI; OPENAI_API_KEY not needed until AI upgrade
