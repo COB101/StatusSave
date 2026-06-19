@@ -1,3 +1,5 @@
 - [Express 5 params typing](express5-params.md) — req.params values type as `string | string[]`; always wrap with String() before Drizzle eq()
-- [StatusSave storage URL pattern](statussave-storage.md) — image objectPath stored in DB; strip `/objects/` prefix when building display URL
+- [StatusSave storage URL pattern](statussave-storage.md) — use `getImageUrl()` from `src/lib/imageUrl.ts`; serves from Supabase CDN directly, not API proxy
 - [StatusSave caption generation](statussave-captions.md) — template-based, no OpenAI; OPENAI_API_KEY not needed until AI upgrade
+- [Supabase DB migration](supabase-migration.md) — Postgres ports 5432/6543 are blocked from Replit; run SQL via Supabase Dashboard → SQL Editor only
+- [StatusSave backend DB layer](backend-db-layer.md) — All routes use supabaseAdmin (Supabase JS client); Drizzle + Replit Postgres fully removed

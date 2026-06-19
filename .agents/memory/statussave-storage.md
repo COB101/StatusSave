@@ -1,17 +1,14 @@
 ---
-name: StatusSave storage URL pattern
-description: How object storage paths are stored and displayed in StatusSave
+name: StatusSave image URL pattern
+description: Images stored as Supabase Storage objectPaths; use getImageUrl() helper for display URLs.
 ---
 
-Object storage paths in StatusSave:
-- The `objectPath` returned by `useRequestUploadUrl()` is stored directly in the DB as `imageUrl`
-- The path may look like `/objects/some-uuid` or just `some-uuid`
+Images are stored as object paths like `userId/uuid.jpg` in the `product-images` Supabase Storage bucket (public bucket).
 
-**Display URL construction:**
-```tsx
-src={`/api/storage/objects/${objectPath.replace(/^\/objects\//, "")}`}
-```
+**Display URLs:** Use `getImageUrl(objectPath)` from `artifacts/statussave/src/lib/imageUrl.ts`. Builds `${VITE_SUPABASE_URL}/storage/v1/object/public/product-images/${clean}` — served directly from Supabase CDN.
 
-Strip any leading `/objects/` prefix before appending to the base URL.
+**Upload flow:** Frontend calls `POST /api/storage/uploads/request-url` → gets a signed upload URL → `PUT` file directly to Supabase Storage → stores the returned `objectPath` in the product/profile record.
 
-**Why:** The objectStorage service returns paths with `/objects/` prefix, but the route handler at `/storage/objects/*path` strips that prefix via its wildcard. Double-including it causes 404s.
+**Why:** Supabase CDN is faster and doesn't hit the Express server. The `/api/storage/objects/*` proxy route still exists as fallback.
+
+**Gotcha:** `getImageUrl` strips any leading `/objects/` prefix from stored paths. Old pattern `\`/api/storage/objects/${p.replace(/^\/objects\//, "")}\`` is replaced everywhere with `getImageUrl(p)`.
