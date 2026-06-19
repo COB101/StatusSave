@@ -33,3 +33,11 @@ externalPort = 3000
 
 [nix]
 channel = "stable-25_05"
+
+[userenv]
+
+[userenv.shared]
+VITE_SUPABASE_URL = "https://owmxqlsnzvvifwscspau.supabase.co"
+VITE_SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im93bXhxbHNuenZ2aWZ3c2NzcGF1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE4MzA2MzIsImV4cCI6MjA5NzQwNjYzMn0.DJHcyW7JOSbzH1v9rPgOW1tO5qgSXJfp6EGbBdX2i9Y"
+SUPABASE_URL = "https://owmxqlsnzvvifwscspau.supabase.co"
+SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im93bXhxbHNuenZ2aWZ3c2NzcGF1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE4MzA2MzIsImV4cCI6MjA5NzQwNjYzMn0.DJHcyW7JOSbzH1v9rPgOW1tO5qgSXJfp6EGbBdX2i9Y"
