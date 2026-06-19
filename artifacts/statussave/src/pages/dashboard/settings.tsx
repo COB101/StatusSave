@@ -14,6 +14,7 @@ import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Camera, Save, Copy, ExternalLink } from "lucide-react";
+import { getImageUrl } from "@/lib/imageUrl";
 import { useToast } from "@/hooks/use-toast";
 
 export default function SettingsPage() {
@@ -99,7 +100,7 @@ export default function SettingsPage() {
             <div className="relative">
               <Avatar className="w-16 h-16">
                 <AvatarImage
-                  src={form.avatarUrl ? `/api/storage/objects/${form.avatarUrl.replace(/^\/objects\//, "")}` : undefined}
+                  src={getImageUrl(form.avatarUrl)}
                   alt={displayName}
                 />
                 <AvatarFallback className="text-xl font-bold bg-primary/10 text-primary">

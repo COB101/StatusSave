@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useGetMyProfile } from "@workspace/api-client-react";
 import { useAuth } from "@/lib/auth-context";
+import { getImageUrl } from "@/lib/imageUrl";
 
 const navItems = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -22,9 +23,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
   const toggleMenu = () => setIsMobileMenuOpen(!isMobileMenuOpen);
   const closeMenu = () => setIsMobileMenuOpen(false);
 
-  const avatarSrc = profile?.avatarUrl
-    ? `/api/storage/objects/${profile.avatarUrl.replace(/^\/objects\//, "")}`
-    : undefined;
+  const avatarSrc = getImageUrl(profile?.avatarUrl);
   const displayName = profile?.fullName || user?.email?.split("@")[0] || "Vendor";
   const initials = displayName[0]?.toUpperCase() ?? "V";
 

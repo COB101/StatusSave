@@ -20,6 +20,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ArrowLeft, Upload, Sparkles, Copy, Package } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { formatCurrency } from "@/lib/format";
+import { getImageUrl } from "@/lib/imageUrl";
 
 const CATEGORIES = [
   "Fashion", "Food & Drinks", "Beauty & Skincare", "Electronics",
@@ -70,7 +71,7 @@ export default function ProductForm({ mode }: ProductFormProps) {
         imageUrl: existing.imageUrl ?? "",
       });
       if (existing.imageUrl) {
-        setPreviewUrl(`/api/storage/objects/${existing.imageUrl.replace(/^\/objects\//, "")}`);
+        setPreviewUrl(getImageUrl(existing.imageUrl) ?? null);
       }
       setInitialized(true);
     }

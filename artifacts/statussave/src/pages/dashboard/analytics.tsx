@@ -9,6 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Eye, MessageCircle, Package, TrendingUp } from "lucide-react";
 import { formatCurrency } from "@/lib/format";
+import { getImageUrl } from "@/lib/imageUrl";
 
 type Period = "7d" | "30d" | "all";
 
@@ -131,7 +132,7 @@ export default function AnalyticsPage() {
                         <span className="text-muted-foreground w-5 text-right">{i + 1}.</span>
                         {p.imageUrl && (
                           <img
-                            src={`/api/storage/objects/${p.imageUrl.replace(/^\/objects\//, "")}`}
+                            src={getImageUrl(p.imageUrl)}
                             className="w-8 h-8 rounded-md object-cover"
                             alt=""
                           />

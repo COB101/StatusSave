@@ -10,6 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { MessageCircle } from "lucide-react";
 import { formatCurrency } from "@/lib/format";
+import { getImageUrl } from "@/lib/imageUrl";
 
 export default function StorePage() {
   const { storeSlug } = useParams<{ storeSlug: string }>();
@@ -54,7 +55,7 @@ export default function StorePage() {
         <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4 mb-8 p-6 bg-card rounded-xl border">
           <Avatar className="w-16 h-16 shrink-0">
             <AvatarImage
-              src={store.avatarUrl ? `/api/storage/objects/${store.avatarUrl.replace(/^\/objects\//, "")}` : undefined}
+              src={getImageUrl(store.avatarUrl)}
               alt={store.storeName ?? ""}
             />
             <AvatarFallback className="text-2xl font-bold bg-primary/10 text-primary">
@@ -89,7 +90,7 @@ export default function StorePage() {
                   <div className="aspect-square bg-muted overflow-hidden">
                     {product.imageUrl ? (
                       <img
-                        src={`/api/storage/objects/${product.imageUrl.replace(/^\/objects\//, "")}`}
+                        src={getImageUrl(product.imageUrl)}
                         alt={product.title}
                         className="w-full h-full object-cover"
                       />

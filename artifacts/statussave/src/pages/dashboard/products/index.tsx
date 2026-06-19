@@ -12,6 +12,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { getImageUrl } from "@/lib/imageUrl";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   DropdownMenu,
@@ -116,7 +117,7 @@ export default function ProductsPage() {
               <div className="aspect-square bg-muted overflow-hidden">
                 {product.imageUrl ? (
                   <img
-                    src={`/api/storage/objects/${product.imageUrl.replace(/^\/objects\//, "")}`}
+                    src={getImageUrl(product.imageUrl)}
                     alt={product.title}
                     className="w-full h-full object-cover"
                   />

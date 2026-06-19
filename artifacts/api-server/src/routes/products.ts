@@ -1,7 +1,6 @@
 import { Router, type IRouter, type Request, type Response } from "express";
 import { requireAuth, getAuth } from "../middlewares/supabaseAuth";
-import { db, productsTable } from "@workspace/db";
-import { eq, and, sql } from "drizzle-orm";
+import { supabaseAdmin } from "../lib/supabase";
 import {
   CreateProductBody,
   UpdateProductBody,
@@ -26,72 +25,69 @@ async function generateUniqueSlug(base: string): Promise<string> {
   let slug = baseSlug;
   let attempt = 0;
   while (true) {
-    const [existing] = await db
-      .select({ id: productsTable.id })
-      .from(productsTable)
-      .where(eq(productsTable.slug, slug));
-    if (!existing) return slug;
+    const { data } = await supabaseAdmin
+      .from("products")
+      .select("id")
+      .eq("slug", slug)
+      .single();
+    if (!data) return slug;
     attempt++;
     slug = `${baseSlug}-${attempt}`;
   }
 }
 
-function serializeProduct(p: typeof productsTable.$inferSelect) {
+function serialize(p: Record<string, unknown>) {
   return {
     id: p.id,
-    vendorId: p.vendorId,
+    vendorId: p.vendor_id,
     title: p.title,
     description: p.description,
     price: Number(p.price),
     currency: p.currency,
-    imageUrl: p.imageUrl,
+    imageUrl: p.image_url,
     slug: p.slug,
     category: p.category,
-    isActive: p.isActive,
-    isArchived: p.isArchived,
-    aiCaption: p.aiCaption,
-    viewCount: p.viewCount,
-    whatsappClickCount: p.whatsappClickCount,
-    createdAt: p.createdAt.toISOString(),
-    updatedAt: p.updatedAt.toISOString(),
+    isActive: p.is_active,
+    isArchived: p.is_archived,
+    aiCaption: p.ai_caption,
+    viewCount: p.view_count,
+    whatsappClickCount: p.whatsapp_click_count,
+    createdAt: p.created_at,
+    updatedAt: p.updated_at,
   };
 }
 
 router.get("/products", requireAuth(), async (req: Request, res: Response) => {
   const { userId } = getAuth(req);
-  if (!userId) { res.status(401).json({ error: "Unauthorized" }); return; }
 
   const qp = ListProductsQueryParams.safeParse(req.query);
   const status = qp.success ? qp.data.status : undefined;
   const search = qp.success ? qp.data.search : undefined;
 
-  const baseConditions = [eq(productsTable.vendorId, userId)];
+  let query = supabaseAdmin.from("products").select("*").eq("vendor_id", userId);
 
   if (status === "active") {
-    baseConditions.push(eq(productsTable.isArchived, false));
-    baseConditions.push(eq(productsTable.isActive, true));
+    query = query.eq("is_archived", false).eq("is_active", true);
   } else if (status === "archived") {
-    baseConditions.push(eq(productsTable.isArchived, true));
+    query = query.eq("is_archived", true);
   } else {
-    baseConditions.push(eq(productsTable.isArchived, false));
+    query = query.eq("is_archived", false);
   }
 
-  const products = await db
-    .select()
-    .from(productsTable)
-    .where(and(...baseConditions))
-    .orderBy(sql`${productsTable.createdAt} DESC`);
+  query = query.order("created_at", { ascending: false });
 
-  const filtered = search
-    ? products.filter((p) => p.title.toLowerCase().includes(search.toLowerCase()))
-    : products;
+  const { data, error } = await query;
+  if (error) { res.status(500).json({ error: error.message }); return; }
 
-  res.json(filtered.map(serializeProduct));
+  const results = search
+    ? (data ?? []).filter((p: Record<string, unknown>) => String(p.title).toLowerCase().includes(search.toLowerCase()))
+    : (data ?? []);
+
+  res.json(results.map(serialize));
 });
 
 router.post("/products", requireAuth(), async (req: Request, res: Response) => {
   const { userId } = getAuth(req);
-  if (!userId) { res.status(401).json({ error: "Unauthorized" }); return; }
 
   const parsed = CreateProductBody.safeParse(req.body);
   if (!parsed.success) { res.status(400).json({ error: "Invalid input" }); return; }
@@ -99,161 +95,173 @@ router.post("/products", requireAuth(), async (req: Request, res: Response) => {
   const { title, description, price, currency, imageUrl, category, isActive } = parsed.data;
   const slug = await generateUniqueSlug(title);
 
-  const [product] = await db
-    .insert(productsTable)
-    .values({
-      vendorId: userId,
+  const { data, error } = await supabaseAdmin
+    .from("products")
+    .insert({
+      vendor_id: userId,
       title,
       description: description ?? null,
-      price: String(price),
+      price,
       currency: currency ?? "NGN",
-      imageUrl: imageUrl ?? null,
+      image_url: imageUrl ?? null,
       slug,
       category: category ?? null,
-      isActive: isActive ?? true,
-      isArchived: false,
+      is_active: isActive ?? true,
+      is_archived: false,
     })
-    .returning();
+    .select()
+    .single();
 
-  res.status(201).json(serializeProduct(product));
+  if (error) { res.status(500).json({ error: error.message }); return; }
+  res.status(201).json(serialize(data));
 });
 
 router.get("/products/:id", requireAuth(), async (req: Request, res: Response) => {
   const { userId } = getAuth(req);
-  if (!userId) { res.status(401).json({ error: "Unauthorized" }); return; }
   const id = String(req.params.id);
 
-  const [product] = await db
-    .select()
-    .from(productsTable)
-    .where(and(eq(productsTable.id, id), eq(productsTable.vendorId, userId)));
+  const { data, error } = await supabaseAdmin
+    .from("products")
+    .select("*")
+    .eq("id", id)
+    .eq("vendor_id", userId)
+    .single();
 
-  if (!product) { res.status(404).json({ error: "Not found" }); return; }
-  res.json(serializeProduct(product));
+  if (error || !data) { res.status(404).json({ error: "Not found" }); return; }
+  res.json(serialize(data));
 });
 
 router.patch("/products/:id", requireAuth(), async (req: Request, res: Response) => {
   const { userId } = getAuth(req);
-  if (!userId) { res.status(401).json({ error: "Unauthorized" }); return; }
   const id = String(req.params.id);
 
   const parsed = UpdateProductBody.safeParse(req.body);
   if (!parsed.success) { res.status(400).json({ error: "Invalid input" }); return; }
 
   const { title, description, price, currency, imageUrl, category, isActive, aiCaption } = parsed.data;
+  const updates: Record<string, unknown> = {};
+  if (title !== undefined) updates.title = title;
+  if (description !== undefined) updates.description = description;
+  if (price !== undefined) updates.price = price;
+  if (currency !== undefined) updates.currency = currency;
+  if (imageUrl !== undefined) updates.image_url = imageUrl;
+  if (category !== undefined) updates.category = category;
+  if (isActive !== undefined) updates.is_active = isActive;
+  if (aiCaption !== undefined) updates.ai_caption = aiCaption;
 
-  const [product] = await db
-    .update(productsTable)
-    .set({
-      ...(title !== undefined && { title }),
-      ...(description !== undefined && { description }),
-      ...(price !== undefined && { price: String(price) }),
-      ...(currency !== undefined && { currency }),
-      ...(imageUrl !== undefined && { imageUrl }),
-      ...(category !== undefined && { category }),
-      ...(isActive !== undefined && { isActive }),
-      ...(aiCaption !== undefined && { aiCaption }),
-    })
-    .where(and(eq(productsTable.id, id), eq(productsTable.vendorId, userId)))
-    .returning();
+  const { data, error } = await supabaseAdmin
+    .from("products")
+    .update(updates)
+    .eq("id", id)
+    .eq("vendor_id", userId)
+    .select()
+    .single();
 
-  if (!product) { res.status(404).json({ error: "Not found" }); return; }
-  res.json(serializeProduct(product));
+  if (error || !data) { res.status(404).json({ error: "Not found" }); return; }
+  res.json(serialize(data));
 });
 
 router.delete("/products/:id", requireAuth(), async (req: Request, res: Response) => {
   const { userId } = getAuth(req);
-  if (!userId) { res.status(401).json({ error: "Unauthorized" }); return; }
   const id = String(req.params.id);
 
-  await db
-    .delete(productsTable)
-    .where(and(eq(productsTable.id, id), eq(productsTable.vendorId, userId)));
+  const { error } = await supabaseAdmin
+    .from("products")
+    .delete()
+    .eq("id", id)
+    .eq("vendor_id", userId);
 
+  if (error) { res.status(500).json({ error: error.message }); return; }
   res.json({ success: true });
 });
 
 router.post("/products/:id/duplicate", requireAuth(), async (req: Request, res: Response) => {
   const { userId } = getAuth(req);
-  if (!userId) { res.status(401).json({ error: "Unauthorized" }); return; }
   const id = String(req.params.id);
 
-  const [source] = await db
-    .select()
-    .from(productsTable)
-    .where(and(eq(productsTable.id, id), eq(productsTable.vendorId, userId)));
+  const { data: source, error: fetchErr } = await supabaseAdmin
+    .from("products")
+    .select("*")
+    .eq("id", id)
+    .eq("vendor_id", userId)
+    .single();
 
-  if (!source) { res.status(404).json({ error: "Not found" }); return; }
+  if (fetchErr || !source) { res.status(404).json({ error: "Not found" }); return; }
 
   const slug = await generateUniqueSlug(`${source.title}-copy`);
-  const [copy] = await db
-    .insert(productsTable)
-    .values({
-      vendorId: userId,
+  const { data, error } = await supabaseAdmin
+    .from("products")
+    .insert({
+      vendor_id: userId,
       title: `${source.title} (Copy)`,
       description: source.description,
       price: source.price,
       currency: source.currency,
-      imageUrl: source.imageUrl,
+      image_url: source.image_url,
       slug,
       category: source.category,
-      isActive: false,
-      isArchived: false,
-      aiCaption: source.aiCaption,
+      is_active: false,
+      is_archived: false,
+      ai_caption: source.ai_caption,
     })
-    .returning();
+    .select()
+    .single();
 
-  res.status(201).json(serializeProduct(copy));
+  if (error) { res.status(500).json({ error: error.message }); return; }
+  res.status(201).json(serialize(data));
 });
 
 router.post("/products/:id/archive", requireAuth(), async (req: Request, res: Response) => {
   const { userId } = getAuth(req);
-  if (!userId) { res.status(401).json({ error: "Unauthorized" }); return; }
   const id = String(req.params.id);
 
-  const [product] = await db
-    .update(productsTable)
-    .set({ isArchived: true, isActive: false })
-    .where(and(eq(productsTable.id, id), eq(productsTable.vendorId, userId)))
-    .returning();
+  const { data, error } = await supabaseAdmin
+    .from("products")
+    .update({ is_archived: true, is_active: false })
+    .eq("id", id)
+    .eq("vendor_id", userId)
+    .select()
+    .single();
 
-  if (!product) { res.status(404).json({ error: "Not found" }); return; }
-  res.json(serializeProduct(product));
+  if (error || !data) { res.status(404).json({ error: "Not found" }); return; }
+  res.json(serialize(data));
 });
 
 router.post("/products/:id/restore", requireAuth(), async (req: Request, res: Response) => {
   const { userId } = getAuth(req);
-  if (!userId) { res.status(401).json({ error: "Unauthorized" }); return; }
   const id = String(req.params.id);
 
-  const [product] = await db
-    .update(productsTable)
-    .set({ isArchived: false, isActive: true })
-    .where(and(eq(productsTable.id, id), eq(productsTable.vendorId, userId)))
-    .returning();
+  const { data, error } = await supabaseAdmin
+    .from("products")
+    .update({ is_archived: false, is_active: true })
+    .eq("id", id)
+    .eq("vendor_id", userId)
+    .select()
+    .single();
 
-  if (!product) { res.status(404).json({ error: "Not found" }); return; }
-  res.json(serializeProduct(product));
+  if (error || !data) { res.status(404).json({ error: "Not found" }); return; }
+  res.json(serialize(data));
 });
 
 router.post("/products/:id/generate-caption", requireAuth(), async (req: Request, res: Response) => {
   const { userId } = getAuth(req);
-  if (!userId) { res.status(401).json({ error: "Unauthorized" }); return; }
   const id = String(req.params.id);
 
-  const [product] = await db
-    .select()
-    .from(productsTable)
-    .where(and(eq(productsTable.id, id), eq(productsTable.vendorId, userId)));
+  const { data: product, error } = await supabaseAdmin
+    .from("products")
+    .select("*")
+    .eq("id", id)
+    .eq("vendor_id", userId)
+    .single();
 
-  if (!product) { res.status(404).json({ error: "Not found" }); return; }
+  if (error || !product) { res.status(404).json({ error: "Not found" }); return; }
 
   const caption = generateTemplateCaption(product.title, Number(product.price), product.currency);
 
-  await db
-    .update(productsTable)
-    .set({ aiCaption: caption })
-    .where(eq(productsTable.id, product.id));
+  await supabaseAdmin
+    .from("products")
+    .update({ ai_caption: caption })
+    .eq("id", id);
 
   res.json({ caption });
 });

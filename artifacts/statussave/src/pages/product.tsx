@@ -12,6 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { MessageCircle, Share2, Copy, ArrowLeft } from "lucide-react";
 import { formatCurrency } from "@/lib/format";
 import { useToast } from "@/hooks/use-toast";
+import { getImageUrl } from "@/lib/imageUrl";
 
 export default function ProductPage() {
   const { slug } = useParams<{ slug: string }>();
@@ -95,7 +96,7 @@ export default function ProductPage() {
           <div className="aspect-square bg-muted">
             {product.imageUrl ? (
               <img
-                src={`/api/storage/objects/${product.imageUrl.replace(/^\/objects\//, "")}`}
+                src={getImageUrl(product.imageUrl)}
                 alt={product.title}
                 className="w-full h-full object-cover"
               />
@@ -142,10 +143,10 @@ export default function ProductPage() {
               </div>
             </div>
 
-            {(product.viewCount > 0 || product.whatsappClickCount > 0) && (
+            {((product.viewCount ?? 0) > 0 || (product.whatsappClickCount ?? 0) > 0) && (
               <div className="flex gap-4 pt-2 text-sm text-muted-foreground border-t">
-                <span>{product.viewCount} view{product.viewCount !== 1 ? "s" : ""}</span>
-                <span>{product.whatsappClickCount} order tap{product.whatsappClickCount !== 1 ? "s" : ""}</span>
+                <span>{product.viewCount ?? 0} view{(product.viewCount ?? 0) !== 1 ? "s" : ""}</span>
+                <span>{product.whatsappClickCount ?? 0} order tap{(product.whatsappClickCount ?? 0) !== 1 ? "s" : ""}</span>
               </div>
             )}
           </div>

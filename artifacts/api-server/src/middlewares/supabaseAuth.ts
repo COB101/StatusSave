@@ -6,6 +6,7 @@ declare global {
     interface Request {
       userId?: string;
       userEmail?: string;
+      authToken?: string;
     }
   }
 }
@@ -30,10 +31,11 @@ export function requireAuth() {
     }
     req.userId = user.id;
     req.userEmail = user.email ?? "";
+    req.authToken = token;
     next();
   };
 }
 
-export function getAuth(req: Request): { userId: string; userEmail: string } {
-  return { userId: req.userId ?? "", userEmail: req.userEmail ?? "" };
+export function getAuth(req: Request): { userId: string; userEmail: string; token: string } {
+  return { userId: req.userId ?? "", userEmail: req.userEmail ?? "", token: req.authToken ?? "" };
 }

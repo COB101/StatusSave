@@ -5,6 +5,7 @@ import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatCurrency } from "@/lib/format";
+import { getImageUrl } from "@/lib/imageUrl";
 
 export default function DashboardHome() {
   const { data: stats, isLoading: isLoadingStats } = useGetAnalyticsSummary({ period: '7d' });
@@ -82,7 +83,7 @@ export default function DashboardHome() {
                   <CardContent className="p-4 flex gap-4">
                     <div className="w-16 h-16 rounded-md bg-muted overflow-hidden flex-shrink-0">
                       {product.imageUrl ? (
-                        <img src={`/api/storage/objects${product.imageUrl}`} alt={product.title} className="w-full h-full object-cover" />
+                        <img src={getImageUrl(product.imageUrl)} alt={product.title} className="w-full h-full object-cover" />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center text-muted-foreground">
                           <Package className="h-6 w-6" />
