@@ -3,6 +3,7 @@ import cors from "cors";
 import pinoHttp from "pino-http";
 import router from "./routes";
 import { logger } from "./lib/logger";
+import { generalLimiter } from "./middlewares/rateLimiter";
 
 const app: Express = express();
 
@@ -35,6 +36,7 @@ if (!process.env.ALLOWED_ORIGIN) {
 app.use(cors({ credentials: true, origin: corsOrigin }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+app.use("/api", generalLimiter);
 
 app.use("/api", router);
 

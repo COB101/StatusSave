@@ -405,7 +405,8 @@ export const GetTopProductsResponse = zod.array(GetTopProductsResponseItem)
  */
 export const RequestUploadUrlBody = zod.object({
   "fileName": zod.string(),
-  "contentType": zod.string()
+  "contentType": zod.string(),
+  "fileSize": zod.number().describe('File size in bytes. Must be 10485760 (10 MB) or less.')
 })
 
 export const RequestUploadUrlResponse = zod.object({

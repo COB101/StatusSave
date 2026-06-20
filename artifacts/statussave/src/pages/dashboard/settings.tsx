@@ -94,7 +94,7 @@ export default function SettingsPage() {
   const handleAvatarUpload = async (file: File) => {
     try {
       const { uploadUrl, objectPath } = await requestUpload.mutateAsync({
-        data: { fileName: file.name, contentType: file.type },
+        data: { fileName: file.name, contentType: file.type, fileSize: file.size },
       });
       await fetch(uploadUrl, { method: "PUT", body: file, headers: { "Content-Type": file.type } });
       setForm((f) => ({ ...f, avatarUrl: objectPath }));

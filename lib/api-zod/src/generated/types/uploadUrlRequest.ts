@@ -9,4 +9,6 @@
 export interface UploadUrlRequest {
   fileName: string;
   contentType: string;
+  /** File size in bytes. Must be 10485760 (10 MB) or less. */
+  fileSize: number;
 }

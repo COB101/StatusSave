@@ -97,7 +97,7 @@ export default function ProductForm({ mode }: ProductFormProps) {
     setIsUploadingImage(true);
     try {
       const { uploadUrl, objectPath } = await requestUpload.mutateAsync({
-        data: { fileName: file.name, contentType: file.type },
+        data: { fileName: file.name, contentType: file.type, fileSize: file.size },
       });
       await fetch(uploadUrl, { method: "PUT", body: file, headers: { "Content-Type": file.type } });
       setForm((f) => ({ ...f, imageUrl: objectPath }));

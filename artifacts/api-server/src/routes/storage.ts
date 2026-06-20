@@ -18,7 +18,24 @@ router.post("/storage/uploads/request-url", requireAuth(), async (req: Request, 
     return;
   }
 
-  const { fileName, contentType } = parsed.data;
+  const { fileName, contentType, fileSize } = parsed.data;
+
+  const ALLOWED_CONTENT_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+  if (!ALLOWED_CONTENT_TYPES.includes(contentType)) {
+    res.status(400).json({
+      error: `Unsupported file type. Allowed types: ${ALLOWED_CONTENT_TYPES.join(", ")}`,
+    });
+    return;
+  }
+
+  const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10 MB
+  if (fileSize > MAX_FILE_SIZE) {
+    res.status(400).json({
+      error: "File too large. Maximum allowed size is 10 MB.",
+    });
+    return;
+  }
+
   const ext = fileName.split(".").pop() ?? "bin";
   const objectPath = `${userId}/${randomUUID()}.${ext}`;
 

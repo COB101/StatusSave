@@ -1,5 +1,6 @@
 import { Router, type IRouter, type Request, type Response } from "express";
 import { supabaseAdmin } from "../lib/supabase";
+import { trackingLimiter } from "../middlewares/rateLimiter";
 
 const router: IRouter = Router();
 
@@ -93,7 +94,7 @@ router.get("/public/product/:slug", async (req: Request, res: Response) => {
   res.json(serializePublicProduct(product, profile));
 });
 
-router.post("/public/product/:slug/track-view", async (req: Request, res: Response) => {
+router.post("/public/product/:slug/track-view", trackingLimiter, async (req: Request, res: Response) => {
   const slug = String(req.params.slug);
 
   const { data: product } = await supabaseAdmin
@@ -117,7 +118,7 @@ router.post("/public/product/:slug/track-view", async (req: Request, res: Respon
   res.json({ success: true });
 });
 
-router.post("/public/product/:slug/track-whatsapp", async (req: Request, res: Response) => {
+router.post("/public/product/:slug/track-whatsapp", trackingLimiter, async (req: Request, res: Response) => {
   const slug = String(req.params.slug);
 
   const { data: product } = await supabaseAdmin

@@ -677,12 +677,15 @@ components:
 
     UploadUrlRequest:
       type: object
-      required: [fileName, contentType]
+      required: [fileName, contentType, fileSize]
       properties:
         fileName:
           type: string
         contentType:
           type: string
+        fileSize:
+          type: integer
+          description: File size in bytes. Must be 10485760 (10 MB) or less.
 
     UploadUrlResponse:
       type: object
