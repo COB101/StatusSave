@@ -140,6 +140,11 @@ export interface TrackResult {
   success: boolean;
 }
 
+export interface SlugAvailability {
+  available: boolean;
+  slug: string;
+}
+
 export interface DeleteResult {
   success: boolean;
 }
@@ -186,6 +191,10 @@ export const ListProductsStatus = {
   archived: 'archived',
   all: 'all',
 } as const;
+
+export type CheckSlugAvailabilityParams = {
+slug: string;
+};
 
 export type GetAnalyticsSummaryParams = {
 period?: GetAnalyticsSummaryPeriod;

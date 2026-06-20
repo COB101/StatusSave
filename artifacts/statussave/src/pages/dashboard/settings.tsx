@@ -1,9 +1,11 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useAuth } from "@/lib/auth-context";
 import {
   useGetMyProfile,
   useUpdateMyProfile,
   useRequestUploadUrl,
+  useCheckSlugAvailability,
+  getCheckSlugAvailabilityQueryKey,
   getGetMyProfileQueryKey,
 } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -13,7 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Camera, Save, Copy, ExternalLink } from "lucide-react";
+import { Camera, Save, Copy, ExternalLink, CheckCircle2, XCircle, Loader2 } from "lucide-react";
 import { getImageUrl } from "@/lib/imageUrl";
 import { useToast } from "@/hooks/use-toast";
 import { CURRENCIES } from "@/lib/currencies";
@@ -37,6 +39,7 @@ export default function SettingsPage() {
     preferredCurrency: "NGN",
   });
   const [initialized, setInitialized] = useState(false);
+  const [debouncedSlug, setDebouncedSlug] = useState("");
 
   if (profile && !initialized) {
     setForm({
@@ -51,7 +54,31 @@ export default function SettingsPage() {
     setInitialized(true);
   }
 
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedSlug(form.storeSlug), 500);
+    return () => clearTimeout(t);
+  }, [form.storeSlug]);
+
+  const slugUnchanged = profile?.storeSlug === debouncedSlug;
+  const { data: slugCheck, isFetching: isCheckingSlug } = useCheckSlugAvailability(
+    { slug: debouncedSlug },
+    {
+      query: {
+        queryKey: getCheckSlugAvailabilityQueryKey({ slug: debouncedSlug }),
+        enabled: debouncedSlug.length >= 2 && !slugUnchanged,
+        retry: false,
+      },
+    }
+  );
+
+  const slugAvailable = slugUnchanged || slugCheck?.available === true;
+  const slugTaken = !slugUnchanged && debouncedSlug.length >= 2 && !isCheckingSlug && slugCheck?.available === false;
+
   const handleSave = () => {
+    if (slugTaken) {
+      toast({ title: "That store URL is already taken", variant: "destructive" });
+      return;
+    }
     update.mutate(
       { data: { ...form, preferredCurrency: form.preferredCurrency as any } },
       {
@@ -102,10 +129,7 @@ export default function SettingsPage() {
           <div className="flex items-center gap-4">
             <div className="relative">
               <Avatar className="w-16 h-16">
-                <AvatarImage
-                  src={getImageUrl(form.avatarUrl)}
-                  alt={displayName}
-                />
+                <AvatarImage src={getImageUrl(form.avatarUrl)} alt={displayName} />
                 <AvatarFallback className="text-xl font-bold bg-primary/10 text-primary">
                   {initials}
                 </AvatarFallback>
@@ -142,18 +166,35 @@ export default function SettingsPage() {
             </div>
 
             <div className="grid gap-1.5">
-              <Label htmlFor="storeSlug">Store Slug</Label>
-              <Input id="storeSlug" value={form.storeSlug} placeholder="e.g. mama-nkechi" onChange={(e) => setForm((f) => ({ ...f, storeSlug: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "") }))} />
+              <Label htmlFor="storeSlug">Store URL</Label>
+              <div className="relative">
+                <Input
+                  id="storeSlug"
+                  value={form.storeSlug}
+                  placeholder="e.g. mama-nkechi"
+                  onChange={(e) => setForm((f) => ({ ...f, storeSlug: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "") }))}
+                  className={`pr-9 ${slugTaken ? "border-destructive focus-visible:ring-destructive" : !slugUnchanged && slugAvailable && debouncedSlug.length >= 2 ? "border-green-500 focus-visible:ring-green-500" : ""}`}
+                />
+                <div className="absolute right-3 top-1/2 -translate-y-1/2">
+                  {isCheckingSlug && !slugUnchanged && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />}
+                  {!isCheckingSlug && !slugUnchanged && slugAvailable && debouncedSlug.length >= 2 && <CheckCircle2 className="h-4 w-4 text-green-500" />}
+                  {!isCheckingSlug && slugTaken && <XCircle className="h-4 w-4 text-destructive" />}
+                </div>
+              </div>
+              {slugTaken && <p className="text-xs text-destructive">That URL is already taken — try another</p>}
+              {!slugUnchanged && slugAvailable && !isCheckingSlug && debouncedSlug.length >= 2 && (
+                <p className="text-xs text-green-600">✓ Available</p>
+              )}
               {storeUrl && (
                 <div className="flex items-center gap-2 mt-1">
                   <p className="text-xs text-muted-foreground truncate">{storeUrl}</p>
                   <button
-                    className="text-primary hover:text-primary/80"
+                    className="text-primary hover:text-primary/80 shrink-0"
                     onClick={() => { navigator.clipboard.writeText(storeUrl); toast({ title: "Copied!" }); }}
                   >
                     <Copy className="h-3.5 w-3.5" />
                   </button>
-                  <a href={`/store/${form.storeSlug}`} target="_blank" rel="noopener noreferrer" className="text-primary hover:text-primary/80">
+                  <a href={`/store/${form.storeSlug}`} target="_blank" rel="noopener noreferrer" className="text-primary hover:text-primary/80 shrink-0">
                     <ExternalLink className="h-3.5 w-3.5" />
                   </a>
                 </div>
@@ -185,13 +226,11 @@ export default function SettingsPage() {
                   </option>
                 ))}
               </select>
-              <p className="text-xs text-muted-foreground">
-                New products will default to this currency.
-              </p>
+              <p className="text-xs text-muted-foreground">New products will default to this currency.</p>
             </div>
           </div>
 
-          <Button onClick={handleSave} disabled={update.isPending} className="font-bold w-full sm:w-auto">
+          <Button onClick={handleSave} disabled={update.isPending || slugTaken} className="font-bold w-full sm:w-auto">
             <Save className="mr-2 h-4 w-4" />
             {update.isPending ? "Saving..." : "Save Changes"}
           </Button>

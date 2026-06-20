@@ -136,4 +136,18 @@ router.post("/public/product/:slug/track-whatsapp", async (req: Request, res: Re
   res.json({ success: true });
 });
 
+router.get("/public/check-slug", async (req: Request, res: Response) => {
+  const slug = String(req.query.slug ?? "").trim().toLowerCase();
+  if (!slug || slug.length < 2) {
+    res.json({ available: false, slug });
+    return;
+  }
+  const { data } = await supabaseAdmin
+    .from("profiles")
+    .select("id")
+    .eq("store_slug", slug)
+    .maybeSingle();
+  res.json({ available: !data, slug });
+});
+
 export default router;

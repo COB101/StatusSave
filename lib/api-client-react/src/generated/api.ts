@@ -22,6 +22,7 @@ import type {
 import type {
   AnalyticsSummary,
   CaptionResult,
+  CheckSlugAvailabilityParams,
   DeleteResult,
   GetAnalyticsSummaryParams,
   GetTopProductsParams,
@@ -35,6 +36,7 @@ import type {
   ProfileUpdate,
   PublicProduct,
   PublicStore,
+  SlugAvailability,
   TrackResult,
   UploadUrlRequest,
   UploadUrlResponse
@@ -1301,6 +1303,90 @@ export const useTrackWhatsappClick = <TError = ErrorType<unknown>,
       > => {
       return useMutation(getTrackWhatsappClickMutationOptions(options));
     }
+
+export const getCheckSlugAvailabilityUrl = (params: CheckSlugAvailabilityParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : value.toString())
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/public/check-slug?${stringifiedParams}` : `/api/public/check-slug`
+}
+
+/**
+ * @summary Check if a store slug is available
+ */
+export const checkSlugAvailability = async (params: CheckSlugAvailabilityParams, options?: RequestInit): Promise<SlugAvailability> => {
+
+  return customFetch<SlugAvailability>(getCheckSlugAvailabilityUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getCheckSlugAvailabilityQueryKey = (params?: CheckSlugAvailabilityParams,) => {
+    return [
+    `/api/public/check-slug`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getCheckSlugAvailabilityQueryOptions = <TData = Awaited<ReturnType<typeof checkSlugAvailability>>, TError = ErrorType<unknown>>(params: CheckSlugAvailabilityParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof checkSlugAvailability>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getCheckSlugAvailabilityQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof checkSlugAvailability>>> = ({ signal }) => checkSlugAvailability(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof checkSlugAvailability>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type CheckSlugAvailabilityQueryResult = NonNullable<Awaited<ReturnType<typeof checkSlugAvailability>>>
+export type CheckSlugAvailabilityQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Check if a store slug is available
+ */
+
+export function useCheckSlugAvailability<TData = Awaited<ReturnType<typeof checkSlugAvailability>>, TError = ErrorType<unknown>>(
+ params: CheckSlugAvailabilityParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof checkSlugAvailability>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getCheckSlugAvailabilityQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
 
 export const getGetAnalyticsSummaryUrl = (params?: GetAnalyticsSummaryParams,) => {
   const normalizedParams = new URLSearchParams();

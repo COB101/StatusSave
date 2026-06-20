@@ -8,6 +8,7 @@
 
 export * from './analyticsSummary';
 export * from './captionResult';
+export * from './checkSlugAvailabilityParams';
 export * from './currencyCode';
 export * from './deleteResult';
 export * from './getAnalyticsSummaryParams';
@@ -25,6 +26,7 @@ export * from './profile';
 export * from './profileUpdate';
 export * from './publicProduct';
 export * from './publicStore';
+export * from './slugAvailability';
 export * from './trackResult';
 export * from './uploadUrlRequest';
 export * from './uploadUrlResponse';

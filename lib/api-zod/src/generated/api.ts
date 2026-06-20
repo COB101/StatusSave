@@ -352,6 +352,19 @@ export const TrackWhatsappClickResponse = zod.object({
 
 
 /**
+ * @summary Check if a store slug is available
+ */
+export const CheckSlugAvailabilityQueryParams = zod.object({
+  "slug": zod.coerce.string()
+})
+
+export const CheckSlugAvailabilityResponse = zod.object({
+  "available": zod.boolean(),
+  "slug": zod.string()
+})
+
+
+/**
  * @summary Get dashboard analytics summary
  */
 export const GetAnalyticsSummaryQueryParams = zod.object({

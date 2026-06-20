@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { Switch, Route, Redirect, useLocation, Router as WouterRouter } from "wouter";
 import { QueryClientProvider, useQueryClient } from "@tanstack/react-query";
 import { queryClient } from "./lib/queryClient";
-import { setAuthTokenGetter } from "@workspace/api-client-react";
+import { setAuthTokenGetter, useGetMyProfile, getGetMyProfileQueryKey } from "@workspace/api-client-react";
 import { supabase } from "./lib/supabase";
 import { AuthProvider, useAuth } from "./lib/auth-context";
 
@@ -13,6 +13,10 @@ import { ThemeProvider } from "@/components/theme-provider";
 import LandingPage from "./pages/landing";
 import SignInPage from "./pages/sign-in";
 import SignUpPage from "./pages/sign-up";
+import ForgotPasswordPage from "./pages/forgot-password";
+import ResetPasswordPage from "./pages/reset-password";
+import VerifyEmailPage from "./pages/verify-email";
+import OnboardingPage from "./pages/onboarding";
 import NotFound from "./pages/not-found";
 import StorePage from "./pages/store";
 import ProductPage from "./pages/product";
@@ -39,10 +43,41 @@ function HomeRedirect() {
   return <LandingPage />;
 }
 
-function ProtectedRoute({ component: Component }: { component: React.ComponentType }) {
+function AuthRoute({ component: Component }: { component: React.ComponentType }) {
   const { user, isLoaded } = useAuth();
   if (!isLoaded) return null;
   if (!user) return <Redirect to="/" />;
+  if (!user.email_confirmed_at) return <VerifyEmailPage />;
+  return <Component />;
+}
+
+function DashboardRoute({ component: Component }: { component: React.ComponentType }) {
+  const { user, isLoaded } = useAuth();
+  const [, setLocation] = useLocation();
+  const { data: profile, isLoading: profileLoading, isError: profileError } = useGetMyProfile({
+    query: {
+      queryKey: getGetMyProfileQueryKey(),
+      enabled: isLoaded && !!user,
+      retry: false,
+    },
+  });
+
+  if (!isLoaded) return null;
+  if (!user) return <Redirect to="/" />;
+  if (!user.email_confirmed_at) return <VerifyEmailPage />;
+
+  if (profileLoading) return null;
+
+  const needsOnboarding =
+    profileError ||
+    !profile?.storeSlug ||
+    !profile?.whatsappNumber;
+
+  if (needsOnboarding) {
+    if (setLocation) setLocation("/onboarding");
+    return <Redirect to="/onboarding" />;
+  }
+
   return (
     <DashboardLayout>
       <Component />
@@ -75,12 +110,15 @@ function AppRoutes() {
           <Route path="/" component={HomeRedirect} />
           <Route path="/sign-in" component={SignInPage} />
           <Route path="/sign-up" component={SignUpPage} />
-          <Route path="/dashboard" component={() => <ProtectedRoute component={DashboardHome} />} />
-          <Route path="/dashboard/products/new" component={() => <ProtectedRoute component={NewProductPage} />} />
-          <Route path="/dashboard/products/:id/edit" component={() => <ProtectedRoute component={EditProductPage} />} />
-          <Route path="/dashboard/products" component={() => <ProtectedRoute component={ProductsPage} />} />
-          <Route path="/dashboard/analytics" component={() => <ProtectedRoute component={AnalyticsPage} />} />
-          <Route path="/dashboard/settings" component={() => <ProtectedRoute component={SettingsPage} />} />
+          <Route path="/forgot-password" component={ForgotPasswordPage} />
+          <Route path="/reset-password" component={ResetPasswordPage} />
+          <Route path="/onboarding" component={() => <AuthRoute component={OnboardingPage} />} />
+          <Route path="/dashboard" component={() => <DashboardRoute component={DashboardHome} />} />
+          <Route path="/dashboard/products/new" component={() => <DashboardRoute component={NewProductPage} />} />
+          <Route path="/dashboard/products/:id/edit" component={() => <DashboardRoute component={EditProductPage} />} />
+          <Route path="/dashboard/products" component={() => <DashboardRoute component={ProductsPage} />} />
+          <Route path="/dashboard/analytics" component={() => <DashboardRoute component={AnalyticsPage} />} />
+          <Route path="/dashboard/settings" component={() => <DashboardRoute component={SettingsPage} />} />
           <Route path="/store/:storeSlug" component={StorePage} />
           <Route path="/product/:slug" component={ProductPage} />
           <Route component={NotFound} />

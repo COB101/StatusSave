@@ -77,7 +77,13 @@ export default function SignInPage() {
               </Button>
             </form>
 
-            <p className="text-center text-sm text-muted-foreground mt-4">
+            <div className="text-center mt-3">
+              <Link href="/forgot-password" className="text-sm text-muted-foreground hover:text-primary hover:underline">
+                Forgot your password?
+              </Link>
+            </div>
+
+            <p className="text-center text-sm text-muted-foreground mt-3">
               Don't have an account?{" "}
               <Link href="/sign-up" className="text-primary font-semibold hover:underline">
                 Sign up free
