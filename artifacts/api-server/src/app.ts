@@ -26,7 +26,13 @@ app.use(
   }),
 );
 
-app.use(cors({ credentials: true, origin: true }));
+const corsOrigin = process.env.ALLOWED_ORIGIN ?? true;
+if (!process.env.ALLOWED_ORIGIN) {
+  logger.warn(
+    "ALLOWED_ORIGIN is not set — CORS reflecting all origins (dev mode). Set this in production.",
+  );
+}
+app.use(cors({ credentials: true, origin: corsOrigin }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 

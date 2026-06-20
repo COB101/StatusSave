@@ -11,6 +11,38 @@ A mobile-first SaaS for Nigerian WhatsApp/Instagram vendors to upload products, 
 - `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
 - Required env: `DATABASE_URL` — Postgres connection string
 
+## Deployment
+
+### Required environment variables (production)
+
+Set these in the Replit Secrets panel before deploying:
+
+| Variable | Value | Notes |
+|----------|-------|-------|
+| `ALLOWED_ORIGIN` | `https://<your-app>.replit.app` | The exact origin of your deployed frontend. Controls which domain the API accepts cross-origin requests from. **Required in production** — without it the API falls back to reflecting all origins (dev mode). |
+| `SUPABASE_URL` | `https://<project-ref>.supabase.co` | Server-side Supabase URL |
+| `SUPABASE_ANON_KEY` | `eyJ...` | Server-side anon key |
+| `SUPABASE_SERVICE_ROLE_KEY` | `eyJ...` | Server-side service role key |
+| `VITE_SUPABASE_URL` | `https://<project-ref>.supabase.co` | Client-side Supabase URL |
+| `VITE_SUPABASE_ANON_KEY` | `eyJ...` | Client-side anon key |
+| `DATABASE_URL` | `postgresql://...` | Postgres connection string |
+| `SESSION_SECRET` | random 32+ char string | Session signing secret |
+
+### ALLOWED_ORIGIN setup
+
+1. Deploy the app once to get your `.replit.app` domain (shown in the deployment panel)
+2. Add `ALLOWED_ORIGIN` in Secrets: `https://<your-app>.replit.app`
+3. If using a custom domain: set `ALLOWED_ORIGIN` to that domain instead (e.g. `https://statusave.com`)
+4. Redeploy — the API server will log `ALLOWED_ORIGIN not set` on startup if it is missing
+
+### Pre-deployment checklist
+
+- [ ] Run `supabase-add-preferred-currency.sql` in Supabase SQL Editor (one-time migration)
+- [ ] All 8 environment variables above are set in Replit Secrets
+- [ ] `ALLOWED_ORIGIN` matches the exact deployed domain (no trailing slash)
+- [ ] Supabase Auth → Email → "Confirm email" is enabled
+- [ ] Supabase Storage bucket `product-images` exists with public-read policy
+
 ## Stack
 
 - pnpm workspaces, Node.js 24, TypeScript 5.9
