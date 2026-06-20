@@ -6,3 +6,9 @@ id = "0qdvTtPBOtlvNir3mdj4k"
 uri = "file://statussave-backup.zip"
 type = "unspecified"
 title = "statussave-backup.zip — 254 files, 0.5 MB"
+
+[[outputs]]
+id = "xAczDVJRdIyPbdQUFc_A9"
+uri = "file://statussave-v0.9-beta.zip"
+type = "unspecified"
+title = "statussave-v0.9-beta.zip — Full source backup"
