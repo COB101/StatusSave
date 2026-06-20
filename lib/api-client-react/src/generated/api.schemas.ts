@@ -9,6 +9,21 @@ export interface HealthStatus {
   status: string;
 }
 
+export type CurrencyCode = typeof CurrencyCode[keyof typeof CurrencyCode];
+
+
+export const CurrencyCode = {
+  NGN: 'NGN',
+  GHS: 'GHS',
+  ZAR: 'ZAR',
+  KES: 'KES',
+  UGX: 'UGX',
+  TZS: 'TZS',
+  USD: 'USD',
+  EUR: 'EUR',
+  GBP: 'GBP',
+} as const;
+
 export interface Profile {
   id: string;
   userId: string;
@@ -25,6 +40,7 @@ export interface Profile {
   whatsappNumber?: string | null;
   /** @nullable */
   avatarUrl?: string | null;
+  preferredCurrency?: string;
   createdAt: string;
 }
 
@@ -35,6 +51,7 @@ export interface ProfileUpdate {
   storeSlug?: string;
   whatsappNumber?: string;
   avatarUrl?: string;
+  preferredCurrency?: CurrencyCode;
 }
 
 export interface Product {
@@ -64,7 +81,7 @@ export interface ProductInput {
   title: string;
   description?: string;
   price: number;
-  currency?: string;
+  currency: CurrencyCode;
   imageUrl?: string;
   category?: string;
   isActive?: boolean;
@@ -74,7 +91,7 @@ export interface ProductUpdate {
   title?: string;
   description?: string;
   price?: number;
-  currency?: string;
+  currency?: CurrencyCode;
   imageUrl?: string;
   category?: string;
   isActive?: boolean;

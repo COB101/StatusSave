@@ -5,12 +5,13 @@
  * StatusSave API
  * OpenAPI spec version: 0.1.0
  */
+import type { CurrencyCode } from './currencyCode';
 
 export interface ProductUpdate {
   title?: string;
   description?: string;
   price?: number;
-  currency?: string;
+  currency?: CurrencyCode;
   imageUrl?: string;
   category?: string;
   isActive?: boolean;

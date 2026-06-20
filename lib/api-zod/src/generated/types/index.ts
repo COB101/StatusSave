@@ -8,6 +8,7 @@
 
 export * from './analyticsSummary';
 export * from './captionResult';
+export * from './currencyCode';
 export * from './deleteResult';
 export * from './getAnalyticsSummaryParams';
 export * from './getAnalyticsSummaryPeriod';

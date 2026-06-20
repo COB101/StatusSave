@@ -19,6 +19,8 @@ export const HealthCheckResponse = zod.object({
 /**
  * @summary Get current user profile
  */
+export const getMyProfileResponsePreferredCurrencyDefault = `NGN`;
+
 export const GetMyProfileResponse = zod.object({
   "id": zod.string(),
   "userId": zod.string(),
@@ -29,6 +31,7 @@ export const GetMyProfileResponse = zod.object({
   "storeSlug": zod.string().nullish(),
   "whatsappNumber": zod.string().nullish(),
   "avatarUrl": zod.string().nullish(),
+  "preferredCurrency": zod.string().default(getMyProfileResponsePreferredCurrencyDefault),
   "createdAt": zod.string()
 })
 
@@ -42,8 +45,11 @@ export const UpdateMyProfileBody = zod.object({
   "storeName": zod.string().optional(),
   "storeSlug": zod.string().optional(),
   "whatsappNumber": zod.string().optional(),
-  "avatarUrl": zod.string().optional()
+  "avatarUrl": zod.string().optional(),
+  "preferredCurrency": zod.enum(['NGN', 'GHS', 'ZAR', 'KES', 'UGX', 'TZS', 'USD', 'EUR', 'GBP']).optional()
 })
+
+export const updateMyProfileResponsePreferredCurrencyDefault = `NGN`;
 
 export const UpdateMyProfileResponse = zod.object({
   "id": zod.string(),
@@ -55,6 +61,7 @@ export const UpdateMyProfileResponse = zod.object({
   "storeSlug": zod.string().nullish(),
   "whatsappNumber": zod.string().nullish(),
   "avatarUrl": zod.string().nullish(),
+  "preferredCurrency": zod.string().default(updateMyProfileResponsePreferredCurrencyDefault),
   "createdAt": zod.string()
 })
 
@@ -95,7 +102,7 @@ export const CreateProductBody = zod.object({
   "title": zod.string(),
   "description": zod.string().optional(),
   "price": zod.number(),
-  "currency": zod.string().optional(),
+  "currency": zod.enum(['NGN', 'GHS', 'ZAR', 'KES', 'UGX', 'TZS', 'USD', 'EUR', 'GBP']),
   "imageUrl": zod.string().optional(),
   "category": zod.string().optional(),
   "isActive": zod.boolean().optional()
@@ -140,7 +147,7 @@ export const UpdateProductBody = zod.object({
   "title": zod.string().optional(),
   "description": zod.string().optional(),
   "price": zod.number().optional(),
-  "currency": zod.string().optional(),
+  "currency": zod.enum(['NGN', 'GHS', 'ZAR', 'KES', 'UGX', 'TZS', 'USD', 'EUR', 'GBP']).optional(),
   "imageUrl": zod.string().optional(),
   "category": zod.string().optional(),
   "isActive": zod.boolean().optional(),

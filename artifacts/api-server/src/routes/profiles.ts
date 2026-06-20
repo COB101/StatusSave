@@ -29,6 +29,7 @@ router.get("/profiles/me", requireAuth(), async (req: Request, res: Response) =>
     storeSlug: profile.store_slug,
     whatsappNumber: profile.whatsapp_number,
     avatarUrl: profile.avatar_url,
+    preferredCurrency: profile.preferred_currency ?? "NGN",
     createdAt: profile.created_at,
   });
 });
@@ -39,7 +40,7 @@ router.patch("/profiles/me", requireAuth(), async (req: Request, res: Response) 
   const parsed = UpdateMyProfileBody.safeParse(req.body);
   if (!parsed.success) { res.status(400).json({ error: "Invalid input" }); return; }
 
-  const { fullName, phone, storeName, storeSlug, whatsappNumber, avatarUrl } = parsed.data;
+  const { fullName, phone, storeName, storeSlug, whatsappNumber, avatarUrl, preferredCurrency } = parsed.data;
 
   const { data: existing } = await supabaseAdmin
     .from("profiles")
@@ -61,6 +62,7 @@ router.patch("/profiles/me", requireAuth(), async (req: Request, res: Response) 
         store_slug: storeSlug ?? null,
         whatsapp_number: whatsappNumber ?? null,
         avatar_url: avatarUrl ?? null,
+        preferred_currency: preferredCurrency ?? "NGN",
       })
       .select()
       .single();
@@ -74,6 +76,7 @@ router.patch("/profiles/me", requireAuth(), async (req: Request, res: Response) 
     if (storeSlug !== undefined) updates.store_slug = storeSlug;
     if (whatsappNumber !== undefined) updates.whatsapp_number = whatsappNumber;
     if (avatarUrl !== undefined) updates.avatar_url = avatarUrl;
+    if (preferredCurrency !== undefined) updates.preferred_currency = preferredCurrency;
 
     const { data, error } = await supabaseAdmin
       .from("profiles")

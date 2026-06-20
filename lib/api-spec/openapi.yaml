@@ -418,6 +418,10 @@ components:
         status:
           type: string
 
+    CurrencyCode:
+      type: string
+      enum: [NGN, GHS, ZAR, KES, UGX, TZS, USD, EUR, GBP]
+
     Profile:
       type: object
       required: [id, userId, email, createdAt]
@@ -440,6 +444,9 @@ components:
           type: ["string", "null"]
         avatarUrl:
           type: ["string", "null"]
+        preferredCurrency:
+          type: string
+          default: "NGN"
         createdAt:
           type: string
 
@@ -458,6 +465,8 @@ components:
           type: string
         avatarUrl:
           type: string
+        preferredCurrency:
+          $ref: "#/components/schemas/CurrencyCode"
 
     Product:
       type: object
@@ -498,7 +507,7 @@ components:
 
     ProductInput:
       type: object
-      required: [title, price]
+      required: [title, price, currency]
       properties:
         title:
           type: string
@@ -507,7 +516,7 @@ components:
         price:
           type: number
         currency:
-          type: string
+          $ref: "#/components/schemas/CurrencyCode"
         imageUrl:
           type: string
         category:
@@ -525,7 +534,7 @@ components:
         price:
           type: number
         currency:
-          type: string
+          $ref: "#/components/schemas/CurrencyCode"
         imageUrl:
           type: string
         category:

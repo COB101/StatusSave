@@ -22,6 +22,7 @@ import { ArrowLeft, Upload, Sparkles, Copy, Package, Share2 } from "lucide-react
 import { useToast } from "@/hooks/use-toast";
 import { formatCurrency } from "@/lib/format";
 import { getImageUrl } from "@/lib/imageUrl";
+import { CURRENCIES } from "@/lib/currencies";
 import ShareStatusModal from "@/components/status-card/ShareStatusModal";
 
 const CATEGORIES = [
@@ -44,6 +45,7 @@ export default function ProductForm({ mode }: ProductFormProps) {
     title: "",
     description: "",
     price: "",
+    currency: "",
     category: "",
     isActive: true,
     imageUrl: "",
@@ -65,11 +67,12 @@ export default function ProductForm({ mode }: ProductFormProps) {
   const requestUpload = useRequestUploadUrl();
 
   useEffect(() => {
-    if (existing && !initialized) {
+    if (mode === "edit" && existing && !initialized) {
       setForm({
         title: existing.title ?? "",
         description: existing.description ?? "",
         price: String(existing.price ?? ""),
+        currency: existing.currency ?? profile?.preferredCurrency ?? "NGN",
         category: existing.category ?? "",
         isActive: existing.isActive ?? true,
         imageUrl: existing.imageUrl ?? "",
@@ -79,7 +82,15 @@ export default function ProductForm({ mode }: ProductFormProps) {
       }
       setInitialized(true);
     }
-  }, [existing, initialized]);
+  }, [existing, initialized, mode, profile]);
+
+  // For new products, set currency from vendor profile once loaded
+  useEffect(() => {
+    if (mode === "new" && !initialized && profile) {
+      setForm((f) => ({ ...f, currency: profile.preferredCurrency ?? "NGN" }));
+      setInitialized(true);
+    }
+  }, [profile, initialized, mode]);
 
   const handleImageSelect = async (file: File) => {
     setPreviewUrl(URL.createObjectURL(file));
@@ -104,12 +115,16 @@ export default function ProductForm({ mode }: ProductFormProps) {
       toast({ title: "Title and price are required", variant: "destructive" });
       return;
     }
+    if (!form.currency) {
+      toast({ title: "Please select a currency", variant: "destructive" });
+      return;
+    }
 
     const payload = {
       title: form.title,
       description: form.description || undefined,
       price: Number(form.price),
-      currency: "NGN",
+      currency: form.currency as any,
       imageUrl: form.imageUrl || undefined,
       category: form.category || undefined,
       isActive: form.isActive,
@@ -147,7 +162,7 @@ export default function ProductForm({ mode }: ProductFormProps) {
     generateCaption.mutate(
       { id },
       {
-        onSuccess: (data) => {
+        onSuccess: () => {
           queryClient.invalidateQueries({ queryKey: getGetProductQueryKey(id) });
           toast({ title: "Caption generated!" });
         },
@@ -166,6 +181,7 @@ export default function ProductForm({ mode }: ProductFormProps) {
   }
 
   const isPending = create.isPending || update.isPending;
+  const activeCurrency = form.currency || "NGN";
 
   return (
     <div className="space-y-6 max-w-2xl">
@@ -232,22 +248,44 @@ export default function ProductForm({ mode }: ProductFormProps) {
               />
             </div>
 
-            <div className="grid gap-1.5">
-              <Label htmlFor="price">Price (₦) *</Label>
-              <Input
-                id="price"
-                type="number"
-                placeholder="e.g. 18000"
-                value={form.price}
-                onChange={(e) => setForm((f) => ({ ...f, price: e.target.value }))}
-                min="0"
-                step="0.01"
-                required
-              />
-              {form.price && !isNaN(Number(form.price)) && Number(form.price) > 0 && (
-                <p className="text-sm text-muted-foreground">{formatCurrency(Number(form.price), "NGN")}</p>
-              )}
+            <div className="grid grid-cols-2 gap-3">
+              <div className="grid gap-1.5">
+                <Label htmlFor="price">Price *</Label>
+                <Input
+                  id="price"
+                  type="number"
+                  placeholder="0"
+                  value={form.price}
+                  onChange={(e) => setForm((f) => ({ ...f, price: e.target.value }))}
+                  min="0"
+                  step="0.01"
+                  required
+                />
+              </div>
+              <div className="grid gap-1.5">
+                <Label htmlFor="currency">Currency *</Label>
+                <select
+                  id="currency"
+                  value={form.currency}
+                  onChange={(e) => setForm((f) => ({ ...f, currency: e.target.value }))}
+                  required
+                  className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors focus:outline-none focus:ring-1 focus:ring-ring"
+                >
+                  <option value="" disabled>Select…</option>
+                  {CURRENCIES.map((c) => (
+                    <option key={c.code} value={c.code}>
+                      {c.symbol} {c.code} — {c.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
+
+            {form.price && !isNaN(Number(form.price)) && Number(form.price) > 0 && (
+              <p className="text-sm text-muted-foreground -mt-2">
+                {formatCurrency(Number(form.price), activeCurrency)}
+              </p>
+            )}
 
             <div className="grid gap-1.5">
               <Label htmlFor="description">Description</Label>
@@ -378,7 +416,7 @@ export default function ProductForm({ mode }: ProductFormProps) {
           product={{
             title: form.title,
             price: Number(form.price) || 0,
-            currency: "NGN",
+            currency: activeCurrency,
             imageUrl: form.imageUrl || existing?.imageUrl,
             description: form.description || existing?.description,
             category: form.category || existing?.category,
@@ -394,4 +432,3 @@ export default function ProductForm({ mode }: ProductFormProps) {
     </div>
   );
 }
-

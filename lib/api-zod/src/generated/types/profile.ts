@@ -22,5 +22,6 @@ export interface Profile {
   whatsappNumber?: string | null;
   /** @nullable */
   avatarUrl?: string | null;
+  preferredCurrency?: string;
   createdAt: string;
 }

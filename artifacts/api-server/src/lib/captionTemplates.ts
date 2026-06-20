@@ -1,3 +1,17 @@
+const CURRENCY_SYMBOLS: Record<string, string> = {
+  NGN: "₦",
+  GHS: "GH₵",
+  ZAR: "R",
+  KES: "KSh",
+  UGX: "USh",
+  TZS: "TSh",
+  USD: "$",
+  EUR: "€",
+  GBP: "£",
+};
+
+const WHOLE_CURRENCIES = new Set(["NGN", "GHS", "KES", "UGX", "TZS"]);
+
 const templates = [
   (name: string, price: string) =>
     `Available As Viewed\n\n${name}\n\n${price}\n\nFastest fingers first\n\nNationwide delivery\n\nDM to order`,
@@ -12,8 +26,13 @@ const templates = [
 ];
 
 export function generateTemplateCaption(title: string, price: number, currency: string): string {
-  const symbol = currency === "NGN" ? "₦" : currency;
-  const formattedPrice = `${symbol}${Number(price).toLocaleString("en-NG")}`;
+  const symbol = CURRENCY_SYMBOLS[currency] ?? currency;
+  const fractionDigits = WHOLE_CURRENCIES.has(currency) ? 0 : 2;
+  const formattedNumber = Number(price).toLocaleString("en-US", {
+    minimumFractionDigits: fractionDigits,
+    maximumFractionDigits: fractionDigits,
+  });
+  const formattedPrice = `${symbol}${formattedNumber}`;
   const template = templates[Math.floor(Math.random() * templates.length)];
   return template(title, formattedPrice);
 }

@@ -5,6 +5,7 @@
  * StatusSave API
  * OpenAPI spec version: 0.1.0
  */
+import type { CurrencyCode } from './currencyCode';
 
 export interface ProfileUpdate {
   fullName?: string;
@@ -13,4 +14,5 @@ export interface ProfileUpdate {
   storeSlug?: string;
   whatsappNumber?: string;
   avatarUrl?: string;
+  preferredCurrency?: CurrencyCode;
 }

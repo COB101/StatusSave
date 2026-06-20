@@ -16,6 +16,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Camera, Save, Copy, ExternalLink } from "lucide-react";
 import { getImageUrl } from "@/lib/imageUrl";
 import { useToast } from "@/hooks/use-toast";
+import { CURRENCIES } from "@/lib/currencies";
 
 export default function SettingsPage() {
   const { user } = useAuth();
@@ -33,6 +34,7 @@ export default function SettingsPage() {
     whatsappNumber: "",
     phone: "",
     avatarUrl: "",
+    preferredCurrency: "NGN",
   });
   const [initialized, setInitialized] = useState(false);
 
@@ -44,13 +46,14 @@ export default function SettingsPage() {
       whatsappNumber: profile.whatsappNumber ?? "",
       phone: profile.phone ?? "",
       avatarUrl: profile.avatarUrl ?? "",
+      preferredCurrency: profile.preferredCurrency ?? "NGN",
     });
     setInitialized(true);
   }
 
   const handleSave = () => {
     update.mutate(
-      { data: form },
+      { data: { ...form, preferredCurrency: form.preferredCurrency as any } },
       {
         onSuccess: () => {
           queryClient.invalidateQueries({ queryKey: getGetMyProfileQueryKey() });
@@ -166,6 +169,25 @@ export default function SettingsPage() {
             <div className="grid gap-1.5">
               <Label htmlFor="phone">Phone Number</Label>
               <Input id="phone" value={form.phone} onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))} />
+            </div>
+
+            <div className="grid gap-1.5">
+              <Label htmlFor="preferredCurrency">Default Currency</Label>
+              <select
+                id="preferredCurrency"
+                value={form.preferredCurrency}
+                onChange={(e) => setForm((f) => ({ ...f, preferredCurrency: e.target.value }))}
+                className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors focus:outline-none focus:ring-1 focus:ring-ring"
+              >
+                {CURRENCIES.map((c) => (
+                  <option key={c.code} value={c.code}>
+                    {c.symbol} {c.code} — {c.name}
+                  </option>
+                ))}
+              </select>
+              <p className="text-xs text-muted-foreground">
+                New products will default to this currency.
+              </p>
             </div>
           </div>
 
