@@ -24,7 +24,7 @@ export default function LandingPage() {
       <main className="flex-1 flex flex-col items-center justify-center px-6 py-12 text-center">
         <div className="inline-flex items-center rounded-full border px-3 py-1 text-sm font-semibold mb-6 bg-muted/50">
           <span className="flex h-2 w-2 rounded-full bg-primary mr-2"></span>
-          Built for Nigerian Vendors
+          Built for WhatsApp Businesses
         </div>
         
         <h1 className="text-4xl md:text-6xl font-extrabold tracking-tight max-w-3xl mb-6">
@@ -32,7 +32,7 @@ export default function LandingPage() {
         </h1>
         
         <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mb-10">
-          Upload products, get permanent links, share to WhatsApp, and receive orders directly. Fast, direct, and built for the hustle.
+          Upload products, get permanent links, share to WhatsApp, and receive orders directly — in any currency, from anywhere. The simplest way to run a WhatsApp shop.
         </p>
 
         <div className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
