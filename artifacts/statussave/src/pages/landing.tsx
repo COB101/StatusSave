@@ -32,7 +32,7 @@ export default function LandingPage() {
         </h1>
         
         <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mb-10">
-          Upload products, get permanent links, share to WhatsApp, and receive orders directly — in any currency, from anywhere. The simplest way to run a WhatsApp shop.
+          Turn your WhatsApp Status into a 24/7 online store. Upload products and receive orders directly.
         </p>
 
         <div className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
